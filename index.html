@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Fall Guys Physical Seesaw Course (Fixed)</title>
+  <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-physics-system@v4.0.1/dist/aframe-physics-system.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+
+  <script>
+    AFRAME.registerComponent('player-physics-setup', {
+      init: function () {
+        this.el.addEventListener('body-loaded', () => {
+          setTimeout(() => {
+            this.el.setAttribute('dynamic-body', 'mass: 80; linearDamping: 0.8; angularDamping: 0.8; shape: box; width: 0.6; height: 1.8; depth: 0.6;');
+          }, 100); 
+        });
+      }
+    });
+    AFRAME.registerComponent('physics-seesaw-setup', {
+      schema: { target: { type: 'selector' } },
+      init: function () {
+        this.el.addEventListener('body-loaded', () => {
+          setTimeout(() => {
+            this.el.setAttribute('constraint', {
+              target: this.data.target,
+              type: 'hinge',
+              axis: '0 0 1',      // Z축을 기준으로만 회전 (좌우 기울어짐)
+              targetAxis: '0 0 1',
+              pivot: '0 0 0'
+            });
+          }, 100);
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+
+  <a-scene physics="debug: false; gravity: -9.8">
+    
+    <a-assets>
+      <a-mixin id="platform-pink" geometry="primitive: box" material="color: #FF1493" static-body></a-mixin>
+      <a-mixin id="platform-cyan" geometry="primitive: box" material="color: #00BFFF" static-body></a-mixin>
+      <a-mixin id="wall-yellow" geometry="primitive: box" material="color: #FFEA00" static-body></a-mixin>
+      
+      <a-mixin id="seesaw-plank" geometry="primitive: box; width: 6; height: 0.3; depth: 5" 
+               dynamic-body="mass: 300; linearDamping: 0.5; angularDamping: 0.5"></a-mixin>
+      
+      <a-mixin id="hammer-head" geometry="primitive: cylinder; radius: 0.7; height: 1.5" material="color: #FF00FF"></a-mixin>
+    </a-assets>
+
+    <a-entity id="rig" movement-controls="controls: gamepad, keyboard" position="0 0.1 8" player-physics-setup>
+      <a-entity camera position="0 1.6 0" look-controls>
+        <a-cursor color="#fff"></a-cursor>
+      </a-entity>
+    </a-entity>
+
+    <a-sky color="#80DEEA"></a-sky>
+    <a-ambient-light type="ambient" color="#fff" intensity="0.8"></a-ambient-light>
+    <a-light type="directional" color="#fff" intensity="0.6" position="-1 5 3"></a-light>
+
+    <a-entity mixin="platform-pink" geometry="width: 10; height: 1; depth: 6" position="0 -0.5 5"></a-entity>
+
+
+    <a-entity id="section-seesaws">
+      
+      <a-cylinder id="pivot-1" radius="0.1" height="6.5" rotation="90 0 0" position="0 0 -4" material="color: #333" static-body></a-cylinder>
+      <a-entity id="plank-1" mixin="seesaw-plank" position="0 0.15 -4" material="color: #7FFF00" 
+                physics-seesaw-setup="target: #pivot-1"></a-entity>
+
+      <a-cylinder id="pivot-2" radius="0.1" height="6.5" rotation="90 0 0" position="0 0.5 -12" material="color: #333" static-body></a-cylinder>
+      <a-entity id="plank-2" mixin="seesaw-plank" position="0 0.65 -12" material="color: #FF00FF" 
+                physics-seesaw-setup="target: #pivot-2"></a-entity>
+
+      <a-cylinder id="pivot-3" radius="0.1" height="6.5" rotation="90 0 0" position="0 1.0 -20" material="color: #333" static-body></a-cylinder>
+      <a-entity id="plank-3" mixin="seesaw-plank" position="0 1.15 -20" material="color: #FF8C00" 
+                physics-seesaw-setup="target: #pivot-3"></a-entity>
+
+    </a-entity>
+
+    <a-entity mixin="platform-pink" geometry="width: 14; height: 1; depth: 4" position="0 -0.5 -24.5"></a-entity>
+    <a-entity mixin="platform-cyan" geometry="width: 14; height: 1; depth: 25" position="0 -0.5 -39"></a-entity>
+
+    <a-entity mixin="wall-yellow" geometry="width: 10; height: 3; depth: 0.5" position="-2 1.5 -31"></a-entity>
+    <a-entity mixin="wall-yellow" geometry="width: 10; height: 3; depth: 0.5" position="2 1.5 -37"></a-entity>
+    <a-entity mixin="wall-yellow" geometry="width: 10; height: 3; depth: 0.5" position="-2 1.5 -43"></a-entity>
+    <a-entity mixin="wall-yellow" geometry="width: 10; height: 3; depth: 0.5" position="2 1.5 -49"></a-entity>
+
+    <a-entity position="4 4 -34" animation="property: rotation; to: 0 0 360; dur: 3000; loop: true; easing: linear">
+      <a-sphere radius="0.2" color="#333"></a-sphere>
+      <a-cylinder radius="0.1" height="4" position="0 -2 0" color="#FFF"></a-cylinder>
+      <a-entity mixin="hammer-head" position="0 -4 0" rotation="90 0 0" static-body></a-entity>
+    </a-entity>
+
+    <a-entity position="-4 4 -40" animation="property: rotation; to: 0 0 -360; dur: 2500; loop: true; easing: linear">
+      <a-sphere radius="0.2" color="#333"></a-sphere>
+      <a-cylinder radius="0.1" height="4" position="0 -2 0" color="#FFF"></a-cylinder>
+      <a-entity mixin="hammer-head" position="0 -4 0" rotation="90 0 0" static-body></a-entity>
+    </a-entity>
+
+    <a-entity position="4 4 -46" animation="property: rotation; to: 0 0 360; dur: 2000; loop: true; easing: linear">
+      <a-sphere radius="0.2" color="#333"></a-sphere>
+      <a-cylinder radius="0.1" height="4" position="0 -2 0" color="#FFF"></a-cylinder>
+      <a-entity mixin="hammer-head" position="0 -4 0" rotation="90 0 0" static-body></a-entity>
+    </a-entity>
+
+    <a-entity id="section-doors" position="0 0 -59">
+      <a-entity mixin="platform-pink" geometry="width: 12; height: 1; depth: 10" position="0 -0.5 0"></a-entity>
+      
+      <a-box position="-3 1.5 0" width="2.5" height="3" depth="0.5" color="#ADFF2F" static-body
+             animation="property: position; to: -3 -1.5 0; dir: alternate; dur: 2000; loop: true; easing: easeInOutQuad"></a-box>
+      <a-box position="0 -1.5 0" width="2.5" height="3" depth="0.5" color="#ADFF2F" static-body
+             animation="property: position; to: 0 1.5 0; dir: alternate; dur: 1800; loop: true; easing: easeInOutQuad"></a-box>
+      <a-box position="3 1.5 0" width="2.5" height="3" depth="0.5" color="#ADFF2F" static-body
+             animation="property: position; to: 3 -1.5 0; dir: alternate; dur: 2200; loop: true; easing: easeInOutQuad"></a-box>
+    </a-entity>
+
+    <a-entity position="0 0 -71">
+      <a-circle radius="4" rotation="-90 0 0" color="#FFD700" static-body></a-circle>
+      <a-torus position="0 1 0" radius="2" radius-tubular="0.1" color="#FFF"
+               animation="property: rotation; to: 0 360 0; dur: 5000; loop: true; easing: linear"></a-torus>
+      <a-text value="GOAL!" position="0 3 0" align="center" width="15" color="#FF1493" font="kelsonsans"></a-text>
+    </a-entity>
+
+  </a-scene>
+
+</body>
+</html>
